@@ -58,6 +58,7 @@ namespace myHeatingViewer.Helpers
             strip.StripWidth = sunset.ToOADate() - sunrise.ToOADate();
 
             myChart.ChartAreas[0].AxisX.StripLines.Add(strip);
+
         }
 
         public static void AddNightShading(DateTime sunset, DateTime nextSunrise, Chart myChart)
@@ -99,5 +100,9 @@ namespace myHeatingViewer.Helpers
             myChart.ChartAreas[0].AxisX.StripLines.Add(strip);
         }
 
+        public static void ClearStripLines(Chart myChart)
+        {
+            myChart.ChartAreas[0].AxisX.StripLines.Clear();
+        }
     }
 }

@@ -104,10 +104,9 @@ namespace myHeatingViewer.Services
 
         #region Clear
 
-        public void Clear(
-            Chart chart)
+        public void Clear(Chart chart)
         {
-            chart.Series.Clear();
+          chart.Series.Clear();
         }
 
         #endregion
@@ -115,9 +114,7 @@ namespace myHeatingViewer.Services
         #region Draw
 
 
-        public void DrawSeries(
-            Chart chart,
-            string dataset)
+        public void DrawSeries(Chart chart, string dataset)
         {
             switch (dataset)
             {
@@ -133,9 +130,7 @@ namespace myHeatingViewer.Services
                 case "Sanctuary":
                 case "Thermostat":
 
-                    DrawTemperature(
-                        chart,
-                        dataset);
+                    DrawTemperature(chart, dataset);
 
                     break;
 
@@ -152,10 +147,9 @@ namespace myHeatingViewer.Services
         #region Electricity
 
 
-        private void DrawElectricity(
-            Chart chart)
+        private void DrawElectricity(Chart chart)
         {
-            var records =
+           var records =
                 _csvService.GetElectricityForDay(
                     _context.DataRoot,
                     _context.SelectedDate);
@@ -165,6 +159,8 @@ namespace myHeatingViewer.Services
                     "Electricity",
                     _context.ElectricityColour);
 
+           // MessageBox.Show(records.Count.ToString());
+
             foreach (ElectricityRecord record in records)
             {
                 series.Points.AddXY(
@@ -172,7 +168,15 @@ namespace myHeatingViewer.Services
                     record.KW);
             }
 
+            //Invoke((MethodInvoker)(() =>
+            //{
+            //    chart.Series.Add(series);
+            //}));
+
             chart.Series.Add(series);
+            chart.Invalidate();
+            chart.Update();
+
         }
 
         #endregion
@@ -212,10 +216,7 @@ namespace myHeatingViewer.Services
                     break;
             }
 
-            Series series =
-                    CreateSeries(
-                        sensor,
-                        myColor);
+            Series series = CreateSeries(sensor, myColor);
 
             foreach (TemperatureRecord record in records)
             {
@@ -232,8 +233,7 @@ namespace myHeatingViewer.Services
         #region Heatmiser
 
 
-        private void DrawHeatmiser(
-            Chart chart)
+        private void DrawHeatmiser(Chart chart)
         {
             List<HeatmiserRecord> records =
                 _csvService.GetHeatmiserForDay(
@@ -298,9 +298,7 @@ namespace myHeatingViewer.Services
 
         #region Helpers
 
-        private Series CreateSeries(
-            string name,
-            Color colour)
+        private Series CreateSeries(string name, Color colour)
         {
             Series s =
                 new Series(name);

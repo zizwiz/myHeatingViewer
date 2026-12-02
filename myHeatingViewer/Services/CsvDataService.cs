@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Windows.Forms;
 
 namespace myHeatingViewer.Services
 {
@@ -189,8 +190,29 @@ namespace myHeatingViewer.Services
                     year,
                     month);
 
+
+            //return data.Electricity
+            //    .Select(x => x.Timestamp.Day)
+            //    .Distinct()
+            //    .OrderBy(x => x)
+            //    .ToList();
+
+            int selectedYear =
+                Convert.ToInt32(year);
+
+            int selectedMonth =
+                DateTime.ParseExact(
+                        month,
+                        "MMMM",
+                        CultureInfo.InvariantCulture)
+                    .Month;
+
             return data.Electricity
-                .Select(x => x.Timestamp.Day)
+                .Where(x =>
+                    x.Timestamp.Year == selectedYear &&
+                    x.Timestamp.Month == selectedMonth)
+                .Select(x =>
+                    x.Timestamp.Day)
                 .Distinct()
                 .OrderBy(x => x)
                 .ToList();
@@ -224,7 +246,7 @@ namespace myHeatingViewer.Services
                     result.Add(sensor.Key);
                 }
             }
-            
+
             if (data.Heatmiser.Any(
                 x => x.Timestamp.Date == day.Date))
             {
@@ -234,10 +256,7 @@ namespace myHeatingViewer.Services
             return result;
         }
 
-        public List<ElectricityRecord>
-            GetElectricityForDay(
-                string dataRoot,
-                DateTime day)
+        public List<ElectricityRecord> GetElectricityForDay(string dataRoot, DateTime day)
         {
             MonthData data =
                 LoadMonth(
@@ -297,13 +316,12 @@ namespace myHeatingViewer.Services
         #region Electricity Parsing
 
         private List<ElectricityRecord>
-            ParseElectricity(
-                string fileName)
+            ParseElectricity(string fileName)
         {
             List<ElectricityRecord> records =
                 new List<ElectricityRecord>();
 
-            foreach (string line in
+           foreach (string line in
                 File.ReadLines(fileName).Skip(1))
             {
                 string[] parts =

@@ -141,6 +141,7 @@ namespace myHeatingViewer
             lstDays.Items.Clear();
 
             clbData.Items.Clear();
+            _csvService.ClearCache();
 
             string year =
                 lstYears.SelectedItem.ToString();
@@ -172,17 +173,17 @@ namespace myHeatingViewer
 
         private void DrawChart()
         {
+            _chartService.ResetZoom(chartMain);
+            _chartService.Clear(chartMain);
+            DayNightShading.ClearStripLines(chartMain); //clear to prevent them getting darker
+
             UpdateChartSettings();
 
-            _chartService.Clear(chartMain);
-
-            _chartService.ConfigureChart(chartMain);
+           _chartService.ConfigureChart(chartMain);
 
             foreach (string dataset in clbData.CheckedItems)
             {
-                _chartService.DrawSeries(
-                    chartMain,
-                    dataset);
+                _chartService.DrawSeries(chartMain, dataset);
             }
 
             // ---------------------------------------------------------
@@ -227,14 +228,6 @@ namespace myHeatingViewer
 
             if (nextSunrise.HasValue)
                 DayNightShading.AddNightShading(sunset.Value, nextSunrise.Value, chartMain);
-
-
-
-
-
-
-
-
         }
 
         #endregion
@@ -631,6 +624,11 @@ namespace myHeatingViewer
             area.CursorY.SetCursorPosition(double.NaN);
 
             chartMain.Invalidate();
+        }
+
+        private void btn_clear_cache_Click(object sender, EventArgs e)
+        {
+            _csvService.ClearCache();
         }
     }
 }
