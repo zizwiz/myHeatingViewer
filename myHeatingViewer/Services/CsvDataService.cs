@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Windows.Forms;
 
 namespace myHeatingViewer.Services
 {
@@ -12,8 +11,10 @@ namespace myHeatingViewer.Services
     {
         private readonly TimeZoneInfo _ukTimeZone;
 
-        private readonly Dictionary<string, CachedMonth>
-            _monthCache;
+        //private readonly Dictionary<string, CachedMonth>
+        //    _monthCache;
+
+        private DataStore _dataStore;
 
         public CsvDataService()
         {
@@ -21,16 +22,18 @@ namespace myHeatingViewer.Services
                 TimeZoneInfo.FindSystemTimeZoneById(
                     "GMT Standard Time");
 
-            _monthCache =
-                new Dictionary<string, CachedMonth>(
-                    StringComparer.OrdinalIgnoreCase);
+            //_monthCache =
+            //    new Dictionary<string, CachedMonth>(
+            //        StringComparer.OrdinalIgnoreCase);
+
+            _dataStore = null;
         }
 
         #region Cache
 
         public void ClearCache()
         {
-            _monthCache.Clear();
+           // _monthCache.Clear();
         }
 
         private string GetMonthKey(
@@ -91,28 +94,28 @@ namespace myHeatingViewer.Services
 
             CachedMonth cachedMonth;
 
-            if (_monthCache.TryGetValue(
-                    key,
-                    out cachedMonth))
-            {
-                if (cachedMonth.LatestFileWriteTime ==
-                    latestWriteTime)
-                {
-                    return cachedMonth.Data;
-                }
-            }
+            //if (_monthCache.TryGetValue(
+            //        key,
+            //        out cachedMonth))
+            //{
+            //    if (cachedMonth.LatestFileWriteTime ==
+            //        latestWriteTime)
+            //    {
+            //        return cachedMonth.Data;
+            //    }
+            //}
 
             MonthData data =
                 LoadMonthInternal(folder);
 
-            _monthCache[key] =
-                new CachedMonth
-                {
-                    Data = data,
-                    LastLoaded = DateTime.Now,
-                    LatestFileWriteTime =
-                        latestWriteTime
-                };
+            //_monthCache[key] =
+            //    new CachedMonth
+            //    {
+            //        Data = data,
+            //        LastLoaded = DateTime.Now,
+            //        LatestFileWriteTime =
+            //            latestWriteTime
+            //    };
 
             return data;
         }
@@ -179,33 +182,94 @@ namespace myHeatingViewer.Services
 
         #region Public Methods
 
-        public List<int> GetAvailableDays(
-            string dataRoot,
-            string year,
-            string month)
+        public void LoadDataStore(string dataFolder)
         {
-            MonthData data =
-                LoadMonth(
-                    dataRoot,
-                    year,
-                    month);
+            _dataStore = new DataStore();
+
+            string file;
+
+            file = Path.Combine(dataFolder, "ChurchE.csv");
+
+            if (File.Exists(file))
+            {
+                _dataStore.Electricity = ParseElectricity(file);
+            }
+
+            file = Path.Combine(dataFolder, "Gallery.csv");
+
+            if (File.Exists(file))
+            {
+                _dataStore.Gallery = ParseTemperature(file, "Gallery");
+            }
+
+            file = Path.Combine(dataFolder, "Middle.csv");
+
+            if (File.Exists(file))
+            {
+                _dataStore.Middle = ParseTemperature(file, "Middle");
+            }
+
+            file = Path.Combine(dataFolder, "Outside.csv");
+
+            if (File.Exists(file))
+            {
+                _dataStore.Outside = ParseTemperature(file, "Outside");
+            }
+
+            file = Path.Combine(dataFolder, "Sanctuary.csv");
+
+            if (File.Exists(file))
+            {
+                _dataStore.Sanctuary = ParseTemperature(file, "Sanctuary");
+            }
+
+            file = Path.Combine(dataFolder, "Thermostat.csv");
+
+            if (File.Exists(file))
+            {
+                _dataStore.Thermostat = ParseTemperature(file, "Thermostat");
+            }
+
+            file = Path.Combine(dataFolder, "Heatmiser.csv");
+
+            if (File.Exists(file))
+            {
+                _dataStore.Heatmiser = ParseHeatmiser(file);
+            }
+        }
+
+        public List<int> GetAvailableYears()
+        {
+            return _dataStore.Thermostat
+                .Select(x => x.Timestamp.Year)
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
+        }
+
+        public List<string> GetAvailableMonths(int year)
+        {
+            return _dataStore.Thermostat
+                .Where(x =>
+                    x.Timestamp.Year == year)
+                .Select(x =>
+                    x.Timestamp.ToString("MMMM"))
+                .Distinct()
+                .ToList();
+        }
 
 
-            //return data.Electricity
-            //    .Select(x => x.Timestamp.Day)
-            //    .Distinct()
-            //    .OrderBy(x => x)
-            //    .ToList();
 
-            int selectedYear =
-                Convert.ToInt32(year);
 
-            int selectedMonth =
-                DateTime.ParseExact(
-                        month,
-                        "MMMM",
-                        CultureInfo.InvariantCulture)
-                    .Month;
+
+
+        public List<int> GetAvailableDays(string dataRoot, string year, string month)
+        {
+            MonthData data = LoadMonth(dataRoot, year, month);
+
+            int selectedYear = Convert.ToInt32(year);
+
+            int selectedMonth = DateTime.ParseExact(month, "MMMM", CultureInfo.InvariantCulture).Month;
 
             return data.Electricity
                 .Where(x =>
@@ -218,37 +282,41 @@ namespace myHeatingViewer.Services
                 .ToList();
         }
 
-        public List<string> GetAvailableDataSets(
-            string dataRoot,
-            DateTime day)
+        public List<string> GetAvailableDataSets(DateTime day)
         {
-            List<string> result =
-                new List<string>();
+            List<string> result = new List<string>();
 
-            MonthData data =
-                LoadMonth(
-                    dataRoot,
-                    day.Year.ToString(),
-                    day.ToString("MMMM"));
-
-            if (data.Electricity.Any(
-                x => x.Timestamp.Date == day.Date))
+            if (_dataStore.Electricity.Any(x => x.Timestamp.Date == day.Date))
             {
                 result.Add("Electricity");
             }
 
-            foreach (var sensor in
-                data.Temperatures)
+            if (_dataStore.Gallery.Any(x => x.Timestamp.Date == day.Date))
             {
-                if (sensor.Value.Any(
-                    x => x.Timestamp.Date == day.Date))
-                {
-                    result.Add(sensor.Key);
-                }
+                result.Add("Gallery");
             }
 
-            if (data.Heatmiser.Any(
-                x => x.Timestamp.Date == day.Date))
+            if (_dataStore.Middle.Any(x => x.Timestamp.Date == day.Date))
+            {
+                result.Add("Middle");
+            }
+
+            if (_dataStore.Outside.Any(x => x.Timestamp.Date == day.Date))
+            {
+                result.Add("Outside");
+            }
+
+            if (_dataStore.Sanctuary.Any(x => x.Timestamp.Date == day.Date))
+            {
+                result.Add("Sanctuary");
+            }
+
+            if (_dataStore.Thermostat.Any(x => x.Timestamp.Date == day.Date))
+            {
+                result.Add("Thermostat");
+            }
+
+            if (_dataStore.Heatmiser.Any(x => x.Timestamp.Date == day.Date))
             {
                 result.Add("Heatmiser");
             }
@@ -256,17 +324,92 @@ namespace myHeatingViewer.Services
             return result;
         }
 
-        public List<ElectricityRecord> GetElectricityForDay(string dataRoot, DateTime day)
-        {
-            MonthData data =
-                LoadMonth(
-                    dataRoot,
-                    day.Year.ToString(),
-                    day.ToString("MMMM"));
 
-            return data.Electricity
-                .Where(x => x.Timestamp.Date ==
-                            day.Date)
+        //public List<string> GetAvailableDataSets(
+        //    string dataRoot,
+        //    DateTime day)
+        //{
+        //    List<string> result =
+        //        new List<string>();
+
+        //    MonthData data =
+        //        LoadMonth(
+        //            dataRoot,
+        //            day.Year.ToString(),
+        //            day.ToString("MMMM"));
+
+        //    if (data.Electricity.Any(
+        //        x => x.Timestamp.Date == day.Date))
+        //    {
+        //        result.Add("Electricity");
+        //    }
+
+        //    foreach (var sensor in
+        //        data.Temperatures)
+        //    {
+        //        if (sensor.Value.Any(
+        //            x => x.Timestamp.Date == day.Date))
+        //        {
+        //            result.Add(sensor.Key);
+        //        }
+        //    }
+
+        //    if (data.Heatmiser.Any(
+        //        x => x.Timestamp.Date == day.Date))
+        //    {
+        //        result.Add("Heatmiser");
+        //    }
+
+        //    return result;
+        //}
+
+        //public List<ElectricityRecord> GetElectricityForDay(string dataRoot, DateTime day)
+        //{
+        //    MonthData data =
+        //        LoadMonth(
+        //            dataRoot,
+        //            day.Year.ToString(),
+        //            day.ToString("MMMM"));
+
+        //    return data.Electricity
+        //        .Where(x => x.Timestamp.Date ==
+        //                    day.Date)
+        //        .ToList();
+        //}
+
+        public List<ElectricityRecord> GetElectricityForDay(DateTime day)
+        {
+            return _dataStore.Electricity
+                .Where(x =>
+                    x.Timestamp.Date ==
+                    day.Date)
+                .ToList();
+        }
+
+        public List<TemperatureRecord> GetGalleryForDay(DateTime day)
+        {
+            return _dataStore.Gallery
+                .Where(x =>
+                    x.Timestamp.Date ==
+                    day.Date)
+                .ToList();
+        }
+
+        public List<TemperatureRecord> GetThermostatForDay(DateTime day)
+        {
+            return _dataStore.Thermostat
+                .Where(x =>
+                    x.Timestamp.Date ==
+                    day.Date)
+                .ToList();
+        }
+
+        public List<HeatmiserRecord> GetHeatmiserForDay(DateTime day)
+        {
+            return _dataStore.Heatmiser
+                .Where(x =>
+                    x.Timestamp.Date ==
+                    day.Date)
                 .ToList();
         }
 

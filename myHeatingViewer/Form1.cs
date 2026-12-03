@@ -79,7 +79,7 @@ namespace myHeatingViewer
 
                 // All OK so carry on
                 _context.DataRoot = dlg.SelectedPath;
-                _csvService.ClearCache();
+                _csvService.LoadDataStore(_context.DataRoot);
 
                 LoadYears();
             }
