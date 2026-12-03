@@ -69,42 +69,32 @@ namespace myHeatingViewer
 
         #region Load Data Button
 
-        private void btnLoadData_Click(
-            object sender,
-            EventArgs e)
+        private void btnLoadData_Click(object sender, EventArgs e)
         {
-            using (FolderBrowserDialog dlg =
-                   new FolderBrowserDialog())
+            using (FolderBrowserDialog dlg = new FolderBrowserDialog())
             {
-                dlg.Description =
-                    "Select Data Folder";
+                dlg.Description = "Select Data Folder";
 
-                if (dlg.ShowDialog() != DialogResult.OK)
-                    return;
+                if (dlg.ShowDialog() != DialogResult.OK) return; // Not OK so bail out
 
+                // All OK so carry on
                 _context.DataRoot = dlg.SelectedPath;
-
                 _csvService.ClearCache();
 
+                LoadYears();
             }
-
-            LoadYears();
         }
 
         private void LoadYears()
         {
             lstYears.Items.Clear();
-
             lstMonths.Items.Clear();
             lstDays.Items.Clear();
-
             clbData.Items.Clear();
 
-            var years =
-                _folderService.GetYears(_context.DataRoot);
+            var years = _folderService.GetYears(_context.DataRoot);
 
-            lstYears.Items.AddRange(
-                years.ToArray());
+            lstYears.Items.AddRange(years.ToArray());
         }
 
         #endregion
