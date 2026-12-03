@@ -149,10 +149,10 @@ namespace myHeatingViewer.Services
 
         private void DrawElectricity(Chart chart)
         {
-           var records =
-                _csvService.GetElectricityForDay(
-                    _context.DataRoot,
-                    _context.SelectedDate);
+           var records = _csvService.GetElectricityForDay(_context.SelectedDate);
+            //_csvService.GetElectricityForDay(
+            //        _context.DataRoot,
+            //        _context.SelectedDate);
 
             Series series =
                 CreateSeries(
@@ -188,11 +188,11 @@ namespace myHeatingViewer.Services
         {
             Color myColor = Color.Empty;
 
-            var records =
-                _csvService.GetTemperatureForDay(
-                    _context.DataRoot,
-                    _context.SelectedDate,
-                    sensor);
+            var records = _csvService.GetTemperatureForDay("Gallery", _context.SelectedDate);
+            //_csvService.GetTemperatureForDay(
+            //        _context.DataRoot,
+            //        _context.SelectedDate,
+            //        sensor);
 
             switch (sensor)
             {
@@ -235,10 +235,10 @@ namespace myHeatingViewer.Services
 
         private void DrawHeatmiser(Chart chart)
         {
-            List<HeatmiserRecord> records =
-                _csvService.GetHeatmiserForDay(
-                    _context.DataRoot,
-                    _context.SelectedDate);
+            List<HeatmiserRecord> records = _csvService.GetHeatmiserForDay(_context.SelectedDate);
+            //_csvService.GetHeatmiserForDay(
+            //    _context.DataRoot,
+            //    _context.SelectedDate);
 
             Series setTemp =
                 CreateSeries(

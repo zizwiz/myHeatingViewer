@@ -6,566 +6,331 @@ using System.IO;
 using System.Linq;
 
 namespace myHeatingViewer.Services
-{
+{    
     public class CsvDataService
-    {
-        private readonly TimeZoneInfo _ukTimeZone;
-
-        //private readonly Dictionary<string, CachedMonth>
-        //    _monthCache;
-
-        private DataStore _dataStore;
-
-        public CsvDataService()
         {
-            _ukTimeZone =
-                TimeZoneInfo.FindSystemTimeZoneById(
-                    "GMT Standard Time");
+            private readonly TimeZoneInfo _ukTimeZone;
 
-            //_monthCache =
-            //    new Dictionary<string, CachedMonth>(
-            //        StringComparer.OrdinalIgnoreCase);
+            private DataStore _dataStore;
 
-            _dataStore = null;
-        }
-
-        #region Cache
-
-        public void ClearCache()
-        {
-           // _monthCache.Clear();
-        }
-
-        private string GetMonthKey(
-            int year,
-            string month)
-        {
-            return year + "\\" + month;
-        }
-
-        private DateTime GetLatestWriteTime(
-            string folder)
-        {
-            DateTime latest =
-                DateTime.MinValue;
-
-            foreach (string file in
-                Directory.GetFiles(folder, "*.csv"))
+            public CsvDataService()
             {
-                DateTime writeTime =
-                    File.GetLastWriteTime(file);
+                _ukTimeZone =
+                    TimeZoneInfo.FindSystemTimeZoneById(
+                        "GMT Standard Time");
 
-                if (writeTime > latest)
-                {
-                    latest = writeTime;
-                }
+                _dataStore =
+                    new DataStore();
             }
 
-            return latest;
-        }
+            #region Load Entire Data Store
 
-        #endregion
-
-        #region Month Loading
-
-        public MonthData LoadMonth(
-            string dataRoot,
-            string year,
-            string month)
-        {
-            string key =
-                GetMonthKey(
-                    Convert.ToInt32(year),
-                    month);
-
-            string folder =
-                Path.Combine(
-                    dataRoot,
-                    year,
-                    month);
-
-            if (!Directory.Exists(folder))
+            public void LoadDataStore(
+                string dataFolder)
             {
-                return new MonthData();
-            }
+                _dataStore =
+                    new DataStore();
 
-            DateTime latestWriteTime =
-                GetLatestWriteTime(folder);
-
-            CachedMonth cachedMonth;
-
-            //if (_monthCache.TryGetValue(
-            //        key,
-            //        out cachedMonth))
-            //{
-            //    if (cachedMonth.LatestFileWriteTime ==
-            //        latestWriteTime)
-            //    {
-            //        return cachedMonth.Data;
-            //    }
-            //}
-
-            MonthData data =
-                LoadMonthInternal(folder);
-
-            //_monthCache[key] =
-            //    new CachedMonth
-            //    {
-            //        Data = data,
-            //        LastLoaded = DateTime.Now,
-            //        LatestFileWriteTime =
-            //            latestWriteTime
-            //    };
-
-            return data;
-        }
-
-        private MonthData LoadMonthInternal(
-            string folder)
-        {
-            MonthData monthData =
-                new MonthData();
-
-            string electricityFile =
-                Path.Combine(
-                    folder,
-                    "ChurchE.csv");
-
-            if (File.Exists(electricityFile))
-            {
-                monthData.Electricity =
-                    ParseElectricity(
-                        electricityFile);
-            }
+                LoadElectricityFile(dataFolder);
 
             LoadTemperatureFile(
-                folder,
+                dataFolder,
                 "Gallery.csv",
-                monthData);
+                "Gallery",
+                _dataStore.Gallery);
 
             LoadTemperatureFile(
-                folder,
+                dataFolder,
                 "Middle.csv",
-                monthData);
+                "Middle",
+                _dataStore.Middle);
 
             LoadTemperatureFile(
-                folder,
+                dataFolder,
                 "Outside.csv",
-                monthData);
+                "Outside",
+                _dataStore.Outside);
 
             LoadTemperatureFile(
-                folder,
+                dataFolder,
                 "Sanctuary.csv",
-                monthData);
+                "Sanctuary",
+                _dataStore.Sanctuary);
 
             LoadTemperatureFile(
-                folder,
+                dataFolder,
                 "Thermostat.csv",
-                monthData);
+                "Thermostat",
+                _dataStore.Thermostat);
 
-            string heatmiserFile =
-                Path.Combine(
-                    folder,
-                    "Heatmiser.csv");
-
-            if (File.Exists(heatmiserFile))
-            {
-                monthData.Heatmiser =
-                    ParseHeatmiser(
-                        heatmiserFile);
+            LoadHeatmiserFile(dataFolder);
             }
 
-            return monthData;
-        }
+            #endregion
 
-        #endregion
+            #region Years Months Days
 
-        #region Public Methods
-
-        public void LoadDataStore(string dataFolder)
-        {
-            _dataStore = new DataStore();
-
-            string file;
-
-            file = Path.Combine(dataFolder, "ChurchE.csv");
-
-            if (File.Exists(file))
+            public List<int> GetAvailableYears()
             {
-                _dataStore.Electricity = ParseElectricity(file);
+                return _dataStore.Thermostat
+                    .Select(x => x.Timestamp.Year)
+                    .Distinct()
+                    .OrderBy(x => x)
+                    .ToList();
             }
 
-            file = Path.Combine(dataFolder, "Gallery.csv");
-
-            if (File.Exists(file))
+            public List<string> GetAvailableMonths(int year)
             {
-                _dataStore.Gallery = ParseTemperature(file, "Gallery");
+                return _dataStore.Thermostat
+                    .Where(x =>
+                        x.Timestamp.Year == year)
+                    .Select(x =>
+                        x.Timestamp.ToString("MMMM"))
+                    .Distinct()
+                    .ToList();
             }
 
-            file = Path.Combine(dataFolder, "Middle.csv");
-
-            if (File.Exists(file))
+            public List<int> GetAvailableDays(
+                int year,
+                int month)
             {
-                _dataStore.Middle = ParseTemperature(file, "Middle");
+                return _dataStore.Thermostat
+                    .Where(x =>
+                        x.Timestamp.Year == year &&
+                        x.Timestamp.Month == month)
+                    .Select(x =>
+                        x.Timestamp.Day)
+                    .Distinct()
+                    .OrderBy(x => x)
+                    .ToList();
             }
 
-            file = Path.Combine(dataFolder, "Outside.csv");
+            #endregion
 
-            if (File.Exists(file))
+            #region Available Datasets
+
+            public List<string> GetAvailableDataSets(DateTime day)
             {
-                _dataStore.Outside = ParseTemperature(file, "Outside");
-            }
+                List<string> result =
+                    new List<string>();
 
-            file = Path.Combine(dataFolder, "Sanctuary.csv");
-
-            if (File.Exists(file))
-            {
-                _dataStore.Sanctuary = ParseTemperature(file, "Sanctuary");
-            }
-
-            file = Path.Combine(dataFolder, "Thermostat.csv");
-
-            if (File.Exists(file))
-            {
-                _dataStore.Thermostat = ParseTemperature(file, "Thermostat");
-            }
-
-            file = Path.Combine(dataFolder, "Heatmiser.csv");
-
-            if (File.Exists(file))
-            {
-                _dataStore.Heatmiser = ParseHeatmiser(file);
-            }
-        }
-
-        public List<int> GetAvailableYears()
-        {
-            return _dataStore.Thermostat
-                .Select(x => x.Timestamp.Year)
-                .Distinct()
-                .OrderBy(x => x)
-                .ToList();
-        }
-
-        public List<string> GetAvailableMonths(int year)
-        {
-            return _dataStore.Thermostat
-                .Where(x =>
-                    x.Timestamp.Year == year)
-                .Select(x =>
-                    x.Timestamp.ToString("MMMM"))
-                .Distinct()
-                .ToList();
-        }
-
-
-
-
-
-
-        public List<int> GetAvailableDays(string dataRoot, string year, string month)
-        {
-            MonthData data = LoadMonth(dataRoot, year, month);
-
-            int selectedYear = Convert.ToInt32(year);
-
-            int selectedMonth = DateTime.ParseExact(month, "MMMM", CultureInfo.InvariantCulture).Month;
-
-            return data.Electricity
-                .Where(x =>
-                    x.Timestamp.Year == selectedYear &&
-                    x.Timestamp.Month == selectedMonth)
-                .Select(x =>
-                    x.Timestamp.Day)
-                .Distinct()
-                .OrderBy(x => x)
-                .ToList();
-        }
-
-        public List<string> GetAvailableDataSets(DateTime day)
-        {
-            List<string> result = new List<string>();
-
-            if (_dataStore.Electricity.Any(x => x.Timestamp.Date == day.Date))
-            {
-                result.Add("Electricity");
-            }
-
-            if (_dataStore.Gallery.Any(x => x.Timestamp.Date == day.Date))
-            {
-                result.Add("Gallery");
-            }
-
-            if (_dataStore.Middle.Any(x => x.Timestamp.Date == day.Date))
-            {
-                result.Add("Middle");
-            }
-
-            if (_dataStore.Outside.Any(x => x.Timestamp.Date == day.Date))
-            {
-                result.Add("Outside");
-            }
-
-            if (_dataStore.Sanctuary.Any(x => x.Timestamp.Date == day.Date))
-            {
-                result.Add("Sanctuary");
-            }
-
-            if (_dataStore.Thermostat.Any(x => x.Timestamp.Date == day.Date))
-            {
-                result.Add("Thermostat");
-            }
-
-            if (_dataStore.Heatmiser.Any(x => x.Timestamp.Date == day.Date))
-            {
-                result.Add("Heatmiser");
-            }
-
-            return result;
-        }
-
-
-        //public List<string> GetAvailableDataSets(
-        //    string dataRoot,
-        //    DateTime day)
-        //{
-        //    List<string> result =
-        //        new List<string>();
-
-        //    MonthData data =
-        //        LoadMonth(
-        //            dataRoot,
-        //            day.Year.ToString(),
-        //            day.ToString("MMMM"));
-
-        //    if (data.Electricity.Any(
-        //        x => x.Timestamp.Date == day.Date))
-        //    {
-        //        result.Add("Electricity");
-        //    }
-
-        //    foreach (var sensor in
-        //        data.Temperatures)
-        //    {
-        //        if (sensor.Value.Any(
-        //            x => x.Timestamp.Date == day.Date))
-        //        {
-        //            result.Add(sensor.Key);
-        //        }
-        //    }
-
-        //    if (data.Heatmiser.Any(
-        //        x => x.Timestamp.Date == day.Date))
-        //    {
-        //        result.Add("Heatmiser");
-        //    }
-
-        //    return result;
-        //}
-
-        //public List<ElectricityRecord> GetElectricityForDay(string dataRoot, DateTime day)
-        //{
-        //    MonthData data =
-        //        LoadMonth(
-        //            dataRoot,
-        //            day.Year.ToString(),
-        //            day.ToString("MMMM"));
-
-        //    return data.Electricity
-        //        .Where(x => x.Timestamp.Date ==
-        //                    day.Date)
-        //        .ToList();
-        //}
-
-        public List<ElectricityRecord> GetElectricityForDay(DateTime day)
-        {
-            return _dataStore.Electricity
-                .Where(x =>
-                    x.Timestamp.Date ==
-                    day.Date)
-                .ToList();
-        }
-
-        public List<TemperatureRecord> GetGalleryForDay(DateTime day)
-        {
-            return _dataStore.Gallery
-                .Where(x =>
-                    x.Timestamp.Date ==
-                    day.Date)
-                .ToList();
-        }
-
-        public List<TemperatureRecord> GetThermostatForDay(DateTime day)
-        {
-            return _dataStore.Thermostat
-                .Where(x =>
-                    x.Timestamp.Date ==
-                    day.Date)
-                .ToList();
-        }
-
-        public List<HeatmiserRecord> GetHeatmiserForDay(DateTime day)
-        {
-            return _dataStore.Heatmiser
-                .Where(x =>
-                    x.Timestamp.Date ==
-                    day.Date)
-                .ToList();
-        }
-
-        public List<TemperatureRecord>
-            GetTemperatureForDay(
-                string dataRoot,
-                DateTime day,
-                string sensorName)
-        {
-            MonthData data =
-                LoadMonth(
-                    dataRoot,
-                    day.Year.ToString(),
-                    day.ToString("MMMM"));
-
-            if (!data.Temperatures.ContainsKey(
-                sensorName))
-            {
-                return new List<TemperatureRecord>();
-            }
-
-            return data.Temperatures[sensorName]
-                .Where(x =>
-                    x.Timestamp.Date == day.Date)
-                .ToList();
-        }
-
-        public List<HeatmiserRecord>
-            GetHeatmiserForDay(
-                string dataRoot,
-                DateTime day)
-        {
-            MonthData data =
-                LoadMonth(
-                    dataRoot,
-                    day.Year.ToString(),
-                    day.ToString("MMMM"));
-
-            return data.Heatmiser
-                .Where(x => x.Timestamp.Date ==
-                            day.Date)
-                .ToList();
-        }
-
-        #endregion
-
-        #region Electricity Parsing
-
-        private List<ElectricityRecord>
-            ParseElectricity(string fileName)
-        {
-            List<ElectricityRecord> records =
-                new List<ElectricityRecord>();
-
-           foreach (string line in
-                File.ReadLines(fileName).Skip(1))
-            {
-                string[] parts =
-                    line.Split(',');
-
-                if (parts.Length < 3)
-                    continue;
-
-                DateTime utc;
-
-                if (!DateTime.TryParse(
-                    parts[2],
-                    null,
-                    DateTimeStyles.RoundtripKind,
-                    out utc))
+                if (_dataStore.Electricity.Any(
+                    x => x.Timestamp.Date ==
+                         day.Date))
                 {
-                    continue;
+                    result.Add("Electricity");
                 }
 
-                double kWh;
-
-                if (!double.TryParse(
-                    parts[1],
-                    NumberStyles.Any,
-                    CultureInfo.InvariantCulture,
-                    out kWh))
+                if (_dataStore.Gallery.Any(
+                    x => x.Timestamp.Date ==
+                         day.Date))
                 {
-                    continue;
+                    result.Add("Gallery");
                 }
 
-                records.Add(
-                    new ElectricityRecord
+                if (_dataStore.Middle.Any(
+                    x => x.Timestamp.Date ==
+                         day.Date))
+                {
+                    result.Add("Middle");
+                }
+
+                if (_dataStore.Outside.Any(
+                    x => x.Timestamp.Date ==
+                         day.Date))
+                {
+                    result.Add("Outside");
+                }
+
+                if (_dataStore.Sanctuary.Any(
+                    x => x.Timestamp.Date ==
+                         day.Date))
+                {
+                    result.Add("Sanctuary");
+                }
+
+                if (_dataStore.Thermostat.Any(
+                    x => x.Timestamp.Date ==
+                         day.Date))
+                {
+                    result.Add("Thermostat");
+                }
+
+                if (_dataStore.Heatmiser.Any(
+                    x => x.Timestamp.Date ==
+                         day.Date))
+                {
+                    result.Add("Heatmiser");
+                }
+
+                return result;
+            }
+
+            #endregion
+
+            #region Data Retrieval
+
+            public List<ElectricityRecord>
+                GetElectricityForDay(
+                    DateTime day)
+            {
+                return _dataStore.Electricity
+                    .Where(x =>
+                        x.Timestamp.Date ==
+                        day.Date)
+                    .ToList();
+            }
+
+            public List<TemperatureRecord>
+                GetTemperatureForDay(
+                    string sensor,
+                    DateTime day)
+            {
+                switch (sensor)
+                {
+                    case "Gallery":
+                        return _dataStore.Gallery
+                            .Where(x =>
+                                x.Timestamp.Date ==
+                                day.Date)
+                            .ToList();
+
+                    case "Middle":
+                        return _dataStore.Middle
+                            .Where(x =>
+                                x.Timestamp.Date ==
+                                day.Date)
+                            .ToList();
+
+                    case "Outside":
+                        return _dataStore.Outside
+                            .Where(x =>
+                                x.Timestamp.Date ==
+                                day.Date)
+                            .ToList();
+
+                    case "Sanctuary":
+                        return _dataStore.Sanctuary
+                            .Where(x =>
+                                x.Timestamp.Date ==
+                                day.Date)
+                            .ToList();
+
+                    case "Thermostat":
+                        return _dataStore.Thermostat
+                            .Where(x =>
+                                x.Timestamp.Date ==
+                                day.Date)
+                            .ToList();
+
+                    default:
+                        return new List<TemperatureRecord>();
+                }
+            }
+
+            public List<HeatmiserRecord>
+                GetHeatmiserForDay(
+                    DateTime day)
+            {
+                return _dataStore.Heatmiser
+                    .Where(x =>
+                        x.Timestamp.Date ==
+                        day.Date)
+                    .ToList();
+            }
+
+            #endregion
+
+            #region Electricity
+
+            private void LoadElectricityFile(
+                string folder)
+            {
+                string file =
+                    Path.Combine(
+                        folder,
+                        "ChurchE.csv");
+
+                if (!File.Exists(file))
+                    return;
+
+                foreach (string line in
+                    File.ReadLines(file).Skip(1))
+                {
+                    string[] parts =
+                        line.Split(',');
+
+                    if (parts.Length < 3)
+                        continue;
+
+                    DateTime utc;
+
+                    if (!DateTime.TryParse(
+                        parts[2],
+                        null,
+                        DateTimeStyles.RoundtripKind,
+                        out utc))
                     {
-                        Timestamp =
-                            TimeZoneInfo
-                                .ConvertTimeFromUtc(
-                                    utc,
-                                    _ukTimeZone),
-                        KWh = kWh
-                    });
+                        continue;
+                    }
+
+                    double kwh;
+
+                    if (!double.TryParse(
+                        parts[1],
+                        NumberStyles.Any,
+                        CultureInfo.InvariantCulture,
+                        out kwh))
+                    {
+                        continue;
+                    }
+
+                    _dataStore.Electricity.Add(
+                        new ElectricityRecord
+                        {
+                            Timestamp =
+                                TimeZoneInfo
+                                    .ConvertTimeFromUtc(
+                                        utc,
+                                        _ukTimeZone),
+
+                            KWh = kwh
+                        });
+                }
             }
 
-            return records;
-        }
+            #endregion
 
-        #endregion
+            #region Temperature
 
-        #region Temperature Parsing
-
-        private void LoadTemperatureFile(
-            string folder,
-            string fileName,
-            MonthData monthData)
-        {
-            string fullPath =
-                Path.Combine(
-                    folder,
-                    fileName);
-
-            if (!File.Exists(fullPath))
-                return;
-
-            string sensorName =
-                Path.GetFileNameWithoutExtension(
-                    fileName);
-
-            monthData.Temperatures.Add(
-                sensorName,
-                ParseTemperature(
-                    fullPath,
-                    sensorName));
-        }
-
-        private List<TemperatureRecord>
-            ParseTemperature(
+            private void LoadTemperatureFile(
+                string folder,
                 string fileName,
-                string source)
-        {
-            List<TemperatureRecord> records =
-                new List<TemperatureRecord>();
-
-            foreach (string line in
-                File.ReadLines(fileName).Skip(1))
+                string source,
+                List<TemperatureRecord> target)
             {
-                string[] parts =
-                    line.Split(',');
+                string file =
+                    Path.Combine(
+                        folder,
+                        fileName);
 
-                if (parts.Length < 4)
-                    continue;
+                if (!File.Exists(file))
+                    return;
 
-                DateTime timestamp;
-
-                string[] formats =
+                foreach (string line in
+                    File.ReadLines(file).Skip(1))
                 {
-                    "dd/MM/yyyy HH:mm:ss",
-                    "MM/dd/yyyy HH:mm:ss"
-                };
+                    string[] parts =
+                        line.Split(',');
+
+                    if (parts.Length < 4)
+                        continue;
+
+                    DateTime timestamp;
 
                 if (!DateTime.TryParseExact(
                         parts[0] + " " + parts[1],
-                        formats,
+                        "MM/dd/yyyy HH:mm:ss",
                         CultureInfo.InvariantCulture,
                         DateTimeStyles.None,
                         out timestamp))
@@ -574,98 +339,117 @@ namespace myHeatingViewer.Services
                 }
 
                 double temperature;
-                double humidity;
+                    double humidity;
 
-                if (!double.TryParse(
-                    parts[2],
-                    NumberStyles.Any,
-                    CultureInfo.InvariantCulture,
-                    out temperature))
-                {
-                    continue;
-                }
-
-                if (!double.TryParse(
-                    parts[3],
-                    NumberStyles.Any,
-                    CultureInfo.InvariantCulture,
-                    out humidity))
-                {
-                    continue;
-                }
-
-                records.Add(
-                    new TemperatureRecord
+                    if (!double.TryParse(
+                        parts[2],
+                        NumberStyles.Any,
+                        CultureInfo.InvariantCulture,
+                        out temperature))
                     {
-                        Timestamp = timestamp,
-                        Temperature = temperature,
-                        Humidity = humidity,
-                        Source = source
-                    });
+                        continue;
+                    }
+
+                    if (!double.TryParse(
+                        parts[3],
+                        NumberStyles.Any,
+                        CultureInfo.InvariantCulture,
+                        out humidity))
+                    {
+                        continue;
+                    }
+
+                    target.Add(
+                        new TemperatureRecord
+                        {
+                            Timestamp = timestamp,
+                            Temperature = temperature,
+                            Humidity = humidity,
+                            Source = source
+                        });
+                }
             }
 
-            return records;
-        }
+            #endregion
 
-        #endregion
+            #region Heatmiser
 
-        #region Heatmiser Parsing
-
-        private List<HeatmiserRecord>
-            ParseHeatmiser(
-                string fileName)
-        {
-            List<HeatmiserRecord> records =
-                new List<HeatmiserRecord>();
-
-            foreach (string line in
-                File.ReadLines(fileName).Skip(1))
+            private void LoadHeatmiserFile(
+                string folder)
             {
-                string[] parts =
-                    line.Split(',');
+                string file =
+                    Path.Combine(
+                        folder,
+                        "Heatmiser.csv");
 
-                if (parts.Length < 6)
-                    continue;
+                if (!File.Exists(file))
+                    return;
 
-                DateTime timestamp;
-
-                if (!DateTime.TryParseExact(
-                    parts[0] + " " + parts[1],
-                    "dd/MM/yyyy HH:mm",
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.None,
-                    out timestamp))
+                foreach (string line in
+                    File.ReadLines(file).Skip(1))
                 {
-                    continue;
-                }
+                    string[] parts =
+                        line.Split(',');
 
-                records.Add(
-                    new HeatmiserRecord
+                    if (parts.Length < 6)
+                        continue;
+
+                    DateTime timestamp;
+
+                    if (!DateTime.TryParseExact(
+                        parts[0] + " " + parts[1],
+                        "dd/MM/yyyy HH:mm",
+                        CultureInfo.InvariantCulture,
+                        DateTimeStyles.None,
+                        out timestamp))
                     {
-                        Timestamp = timestamp,
-                        SetTemperature =
-                            Convert.ToDouble(
-                                parts[2],
-                                CultureInfo.InvariantCulture),
+                        continue;
+                    }
 
-                        ActualTemperature =
-                            Convert.ToDouble(
-                                parts[3],
-                                CultureInfo.InvariantCulture),
+                    double setTemp;
+                    double actualTemp;
+                    double churchSensor;
 
-                        ChurchSensor =
-                            Convert.ToDouble(
-                                parts[4],
-                                CultureInfo.InvariantCulture),
+                    int state;
 
-                        State =
-                            Convert.ToInt32(parts[5])
-                    });
+                    if (!double.TryParse(
+                        parts[2],
+                        NumberStyles.Any,
+                        CultureInfo.InvariantCulture,
+                        out setTemp))
+                        continue;
+
+                    if (!double.TryParse(
+                        parts[3],
+                        NumberStyles.Any,
+                        CultureInfo.InvariantCulture,
+                        out actualTemp))
+                        continue;
+
+                    if (!double.TryParse(
+                        parts[4],
+                        NumberStyles.Any,
+                        CultureInfo.InvariantCulture,
+                        out churchSensor))
+                        continue;
+
+                    if (!int.TryParse(
+                        parts[5],
+                        out state))
+                        continue;
+
+                    _dataStore.Heatmiser.Add(
+                        new HeatmiserRecord
+                        {
+                            Timestamp = timestamp,
+                            SetTemperature = setTemp,
+                            ActualTemperature = actualTemp,
+                            ChurchSensor = churchSensor,
+                            State = state
+                        });
+                }
             }
 
-            return records;
+            #endregion
         }
-
-        #endregion
     }
-}

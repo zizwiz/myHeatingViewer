@@ -14,7 +14,7 @@ namespace myHeatingViewer
 {
     public partial class Form1 : Form
     {
-        private FolderService _folderService = new FolderService();
+        //private FolderService _folderService = new FolderService();
         private CsvDataService _csvService = new CsvDataService();
         private ChartService _chartService;
 
@@ -92,9 +92,12 @@ namespace myHeatingViewer
             lstDays.Items.Clear();
             clbData.Items.Clear();
 
-            var years = _folderService.GetYears(_context.DataRoot);
+            List<int> years = _csvService.GetAvailableYears();
 
-            lstYears.Items.AddRange(years.ToArray());
+            foreach (int year in years)
+            {
+                lstYears.Items.Add(year);
+            }
         }
 
         #endregion
@@ -103,45 +106,96 @@ namespace myHeatingViewer
 
         #region Years
 
+        //private void LoadMonths()
+        //{
+        //    lstMonths.Items.Clear();
+        //    lstDays.Items.Clear();
+
+        //    clbData.Items.Clear();
+
+        //    string year =
+        //        lstYears.SelectedItem.ToString();
+
+        //    var months =
+        //        _folderService.GetMonths(
+        //            _context.DataRoot,
+        //            year);
+
+        //    lstMonths.Items.AddRange(
+        //        months.ToArray());
+        //}
+
         private void LoadMonths()
         {
             lstMonths.Items.Clear();
+
             lstDays.Items.Clear();
 
             clbData.Items.Clear();
 
-            string year =
-                lstYears.SelectedItem.ToString();
+            if (lstYears.SelectedItem == null)
+                return;
+
+            int year =
+                Convert.ToInt32(
+                    lstYears.SelectedItem);
 
             var months =
-                _folderService.GetMonths(
-                    _context.DataRoot,
+                _csvService.GetAvailableMonths(
                     year);
 
-            lstMonths.Items.AddRange(
-                months.ToArray());
+            foreach (string month in months)
+            {
+                lstMonths.Items.Add(month);
+            }
         }
-
         #endregion
 
         #region Months
 
+        //private void LoadDays()
+        //{
+        //    lstDays.Items.Clear();
+
+        //    clbData.Items.Clear();
+
+
+        //    int year = int.Parse(lstYears.SelectedItem.ToString());
+
+        //    int month = int.Parse(lstMonths.SelectedItem.ToString());
+
+        //    List<int> days = _csvService.GetAvailableDays(year, month);
+
+        //    foreach (int day in days)
+        //    {
+        //        lstDays.Items.Add(day);
+        //    }
+        //}
         private void LoadDays()
         {
             lstDays.Items.Clear();
 
             clbData.Items.Clear();
-            _csvService.ClearCache();
 
-            string year =
-                lstYears.SelectedItem.ToString();
+            if (lstYears.SelectedItem == null)
+                return;
 
-            string month =
-                lstMonths.SelectedItem.ToString();
+            if (lstMonths.SelectedItem == null)
+                return;
 
-            List<int> days =
+            int year =
+                Convert.ToInt32(
+                    lstYears.SelectedItem);
+
+            int month =
+                DateTime.ParseExact(
+                        lstMonths.SelectedItem.ToString(),
+                        "MMMM",
+                        CultureInfo.InvariantCulture)
+                    .Month;
+
+            var days =
                 _csvService.GetAvailableDays(
-                    _context.DataRoot,
                     year,
                     month);
 
@@ -150,7 +204,6 @@ namespace myHeatingViewer
                 lstDays.Items.Add(day);
             }
         }
-
         #endregion
 
 
@@ -289,15 +342,15 @@ namespace myHeatingViewer
         {
             clbData.Items.Clear();
 
-            DateTime selectedDate =
-                GetSelectedDate();
+            //DateTime selectedDate = GetSelectedDate();
 
-            List<string> datasets =
+            // List<string> datasets = _csvService.GetAvailableDataSets(selectedDate);
+
+            List<string> dataSets =
                 _csvService.GetAvailableDataSets(
-                    _context.DataRoot,
                     _context.SelectedDate);
 
-            foreach (string dataset in datasets)
+            foreach (string dataset in dataSets)
             {
                 clbData.Items.Add(dataset);
             }
@@ -614,11 +667,6 @@ namespace myHeatingViewer
             area.CursorY.SetCursorPosition(double.NaN);
 
             chartMain.Invalidate();
-        }
-
-        private void btn_clear_cache_Click(object sender, EventArgs e)
-        {
-            _csvService.ClearCache();
         }
     }
 }
