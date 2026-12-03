@@ -106,25 +106,6 @@ namespace myHeatingViewer
 
         #region Years
 
-        //private void LoadMonths()
-        //{
-        //    lstMonths.Items.Clear();
-        //    lstDays.Items.Clear();
-
-        //    clbData.Items.Clear();
-
-        //    string year =
-        //        lstYears.SelectedItem.ToString();
-
-        //    var months =
-        //        _folderService.GetMonths(
-        //            _context.DataRoot,
-        //            year);
-
-        //    lstMonths.Items.AddRange(
-        //        months.ToArray());
-        //}
-
         private void LoadMonths()
         {
             lstMonths.Items.Clear();
@@ -153,24 +134,6 @@ namespace myHeatingViewer
 
         #region Months
 
-        //private void LoadDays()
-        //{
-        //    lstDays.Items.Clear();
-
-        //    clbData.Items.Clear();
-
-
-        //    int year = int.Parse(lstYears.SelectedItem.ToString());
-
-        //    int month = int.Parse(lstMonths.SelectedItem.ToString());
-
-        //    List<int> days = _csvService.GetAvailableDays(year, month);
-
-        //    foreach (int day in days)
-        //    {
-        //        lstDays.Items.Add(day);
-        //    }
-        //}
         private void LoadDays()
         {
             lstDays.Items.Clear();
@@ -222,7 +185,7 @@ namespace myHeatingViewer
 
             UpdateChartSettings();
 
-           _chartService.ConfigureChart(chartMain);
+            _chartService.ConfigureChart(chartMain);
 
             foreach (string dataset in clbData.CheckedItems)
             {
@@ -342,13 +305,9 @@ namespace myHeatingViewer
         {
             clbData.Items.Clear();
 
-            //DateTime selectedDate = GetSelectedDate();
-
-            // List<string> datasets = _csvService.GetAvailableDataSets(selectedDate);
-
             List<string> dataSets =
-                _csvService.GetAvailableDataSets(
-                    _context.SelectedDate);
+                 _csvService.GetAvailableDataSets(
+                     _context.SelectedDate);
 
             foreach (string dataset in dataSets)
             {
@@ -623,7 +582,7 @@ namespace myHeatingViewer
         {
             if (!_isRightDragging)
                 return;
-            
+
             MoveCrossHair(e.Location);
         }
 

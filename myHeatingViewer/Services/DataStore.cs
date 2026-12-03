@@ -5,78 +5,32 @@ using myHeatingViewer.Models;
 namespace myHeatingViewer.Services
 {
     public class DataStore
+    {
+        public List<ElectricityRecord> Electricity
         {
-            public List<ElectricityRecord>
-                Electricity
-            {
-                get;
-                set;
-            }
+            get;
+            set;
+        }
 
-            public List<TemperatureRecord>
-                Gallery
-            {
-                get;
-                set;
-            }
+        public List<TemperatureRecord> Temperatures
+        {
+            get;
+            set;
+        }
 
-            public List<TemperatureRecord>
-                Middle
-            {
-                get;
-                set;
-            }
+        public List<HeatmiserRecord> Heatmiser
+        {
+            get;
+            set;
+        }
 
-            public List<TemperatureRecord>
-                Outside
-            {
-                get;
-                set;
-            }
+        public DataStore()
+        {
+            Electricity = new List<ElectricityRecord>();
 
-            public List<TemperatureRecord>
-                Sanctuary
-            {
-                get;
-                set;
-            }
+            Temperatures = new List<TemperatureRecord>();
 
-            public List<TemperatureRecord>
-                Thermostat
-            {
-                get;
-                set;
-            }
-
-            public List<HeatmiserRecord>
-                Heatmiser
-            {
-                get;
-                set;
-            }
-
-            public DataStore()
-            {
-                Electricity =
-                    new List<ElectricityRecord>();
-
-                Gallery =
-                    new List<TemperatureRecord>();
-
-                Middle =
-                    new List<TemperatureRecord>();
-
-                Outside =
-                    new List<TemperatureRecord>();
-
-                Sanctuary =
-                    new List<TemperatureRecord>();
-
-                Thermostat =
-                    new List<TemperatureRecord>();
-
-                Heatmiser =
-                    new List<HeatmiserRecord>();
-            }
+            Heatmiser = new List<HeatmiserRecord>();
         }
     }
+}

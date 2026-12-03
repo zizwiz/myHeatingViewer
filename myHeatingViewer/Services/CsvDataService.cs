@@ -35,32 +35,27 @@ namespace myHeatingViewer.Services
             LoadTemperatureFile(
                 dataFolder,
                 "Gallery.csv",
-                "Gallery",
-                _dataStore.Gallery);
+                "Gallery");
 
             LoadTemperatureFile(
                 dataFolder,
                 "Middle.csv",
-                "Middle",
-                _dataStore.Middle);
+                "Middle");
 
             LoadTemperatureFile(
                 dataFolder,
                 "Outside.csv",
-                "Outside",
-                _dataStore.Outside);
+                "Outside");
 
             LoadTemperatureFile(
                 dataFolder,
                 "Sanctuary.csv",
-                "Sanctuary",
-                _dataStore.Sanctuary);
+                "Sanctuary");
 
             LoadTemperatureFile(
                 dataFolder,
                 "Thermostat.csv",
-                "Thermostat",
-                _dataStore.Thermostat);
+                "Thermostat");
 
             LoadHeatmiserFile(dataFolder);
         }
@@ -69,18 +64,31 @@ namespace myHeatingViewer.Services
 
         #region Years Months Days
 
+        //helper to simplify GetAvailableYears etc?
+        private IEnumerable<TemperatureRecord> ThermostatRecords
+        {
+            get
+            {
+                return _dataStore.Temperatures
+                    .Where(x =>
+                        x.Source == "Thermostat");
+            }
+        }
+
         public List<int> GetAvailableYears()
         {
-            return _dataStore.Thermostat
+            return ThermostatRecords
                 .Select(x => x.Timestamp.Year)
                 .Distinct()
                 .OrderBy(x => x)
                 .ToList();
         }
 
-        public List<string> GetAvailableMonths(int year)
+
+        public List<string> GetAvailableMonths(
+            int year)
         {
-            return _dataStore.Thermostat
+            return ThermostatRecords
                 .Where(x =>
                     x.Timestamp.Year == year)
                 .Select(x =>
@@ -93,7 +101,7 @@ namespace myHeatingViewer.Services
             int year,
             int month)
         {
-            return _dataStore.Thermostat
+            return ThermostatRecords
                 .Where(x =>
                     x.Timestamp.Year == year &&
                     x.Timestamp.Month == month)
@@ -110,54 +118,26 @@ namespace myHeatingViewer.Services
 
         public List<string> GetAvailableDataSets(DateTime day)
         {
-            List<string> result =
-                new List<string>();
+            List<string> result = new List<string>();
 
-            if (_dataStore.Electricity.Any(
-                x => x.Timestamp.Date ==
-                     day.Date))
+            var sensors =
+                 _dataStore.Temperatures
+                     .Where(x =>
+                         x.Timestamp.Date ==
+                         day.Date)
+                     .Select(x =>
+                         x.Source)
+                     .Distinct()
+                     .OrderBy(x => x);
+
+            result.AddRange(sensors);
+
+            if (_dataStore.Electricity.Any(x => x.Timestamp.Date == day.Date))
             {
                 result.Add("Electricity");
             }
 
-            if (_dataStore.Gallery.Any(
-                x => x.Timestamp.Date ==
-                     day.Date))
-            {
-                result.Add("Gallery");
-            }
-
-            if (_dataStore.Middle.Any(
-                x => x.Timestamp.Date ==
-                     day.Date))
-            {
-                result.Add("Middle");
-            }
-
-            if (_dataStore.Outside.Any(
-                x => x.Timestamp.Date ==
-                     day.Date))
-            {
-                result.Add("Outside");
-            }
-
-            if (_dataStore.Sanctuary.Any(
-                x => x.Timestamp.Date ==
-                     day.Date))
-            {
-                result.Add("Sanctuary");
-            }
-
-            if (_dataStore.Thermostat.Any(
-                x => x.Timestamp.Date ==
-                     day.Date))
-            {
-                result.Add("Thermostat");
-            }
-
-            if (_dataStore.Heatmiser.Any(
-                x => x.Timestamp.Date ==
-                     day.Date))
+            if (_dataStore.Heatmiser.Any(x => x.Timestamp.Date == day.Date))
             {
                 result.Add("Heatmiser");
             }
@@ -182,47 +162,11 @@ namespace myHeatingViewer.Services
 
         public List<TemperatureRecord> GetTemperatureForDay(string sensor, DateTime day)
         {
-            switch (sensor)
-            {
-                case "Gallery":
-                    return _dataStore.Gallery
-                        .Where(x =>
-                            x.Timestamp.Date ==
-                            day.Date)
-                        .ToList();
-
-                case "Middle":
-                    return _dataStore.Middle
-                        .Where(x =>
-                            x.Timestamp.Date ==
-                            day.Date)
-                        .ToList();
-
-                case "Outside":
-                    return _dataStore.Outside
-                        .Where(x =>
-                            x.Timestamp.Date ==
-                            day.Date)
-                        .ToList();
-
-                case "Sanctuary":
-                    return _dataStore.Sanctuary
-                        .Where(x =>
-                            x.Timestamp.Date ==
-                            day.Date)
-                        .ToList();
-
-                case "Thermostat":
-                    return _dataStore.Thermostat
-                        .Where(x =>
-                            x.Timestamp.Date ==
-                            day.Date)
-                        .ToList();
-
-                default:
-                    return new List<TemperatureRecord>();
-
-            }
+            return _dataStore.Temperatures
+                .Where(x =>
+                    x.Source == sensor &&
+                    x.Timestamp.Date == day.Date)
+                .ToList();
         }
 
         public List<HeatmiserRecord>
@@ -300,16 +244,9 @@ namespace myHeatingViewer.Services
 
         #region Temperature
 
-        private void LoadTemperatureFile(
-            string folder,
-            string fileName,
-            string source,
-            List<TemperatureRecord> target)
+        private void LoadTemperatureFile(string folder, string fileName, string source)
         {
-            string file =
-                Path.Combine(
-                    folder,
-                    fileName);
+            string file = Path.Combine(folder, fileName);
 
             if (!File.Exists(file))
                 return;
@@ -356,7 +293,7 @@ namespace myHeatingViewer.Services
                     continue;
                 }
 
-                target.Add(
+                _dataStore.Temperatures.Add(
                     new TemperatureRecord
                     {
                         Timestamp = timestamp,
@@ -371,22 +308,16 @@ namespace myHeatingViewer.Services
 
         #region Heatmiser
 
-        private void LoadHeatmiserFile(
-            string folder)
+        private void LoadHeatmiserFile(string folder)
         {
-            string file =
-                Path.Combine(
-                    folder,
-                    "Heatmiser.csv");
+            string file = Path.Combine(folder, "Heatmiser.csv");
 
             if (!File.Exists(file))
                 return;
 
-            foreach (string line in
-                File.ReadLines(file).Skip(1))
+            foreach (string line in File.ReadLines(file).Skip(1))
             {
-                string[] parts =
-                    line.Split(',');
+                string[] parts = line.Split(',');
 
                 if (parts.Length < 6)
                     continue;
