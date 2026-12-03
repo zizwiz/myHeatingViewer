@@ -188,12 +188,8 @@ namespace myHeatingViewer.Services
         {
             Color myColor = Color.Empty;
 
-            var records = _csvService.GetTemperatureForDay("Gallery", _context.SelectedDate);
-            //_csvService.GetTemperatureForDay(
-            //        _context.DataRoot,
-            //        _context.SelectedDate,
-            //        sensor);
-
+            var records = _csvService.GetTemperatureForDay(sensor, _context.SelectedDate);
+           
             switch (sensor)
             {
                 case "Gallery":
