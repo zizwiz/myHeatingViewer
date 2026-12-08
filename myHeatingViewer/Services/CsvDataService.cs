@@ -149,9 +149,7 @@ namespace myHeatingViewer.Services
 
         #region Data Retrieval
 
-        public List<ElectricityRecord>
-            GetElectricityForDay(
-                DateTime day)
+        public List<ElectricityRecord> GetElectricityForDay(DateTime day)
         {
             return _dataStore.Electricity
                 .Where(x =>

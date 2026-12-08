@@ -114,13 +114,13 @@ namespace myHeatingViewer.Services
         #region Draw
 
 
-        public void DrawSeries(Chart chart, string dataset)
+        public void DrawSeries(Chart chart, string dataset, bool myEnergyChoice)
         {
             switch (dataset)
             {
                 case "Electricity":
 
-                    DrawElectricity(chart);
+                    DrawElectricity(chart, myEnergyChoice);
 
                     break;
 
@@ -147,25 +147,19 @@ namespace myHeatingViewer.Services
         #region Electricity
 
 
-        private void DrawElectricity(Chart chart)
+        private void DrawElectricity(Chart chart, bool myEnergyChoice)
         {
            var records = _csvService.GetElectricityForDay(_context.SelectedDate);
-            //_csvService.GetElectricityForDay(
-            //        _context.DataRoot,
-            //        _context.SelectedDate);
-
+            
             Series series =
                 CreateSeries(
                     "Electricity",
                     _context.ElectricityColour);
 
-           // MessageBox.Show(records.Count.ToString());
-
-            foreach (ElectricityRecord record in records)
+           foreach (ElectricityRecord record in records)
             {
-                series.Points.AddXY(
-                    record.Timestamp.ToOADate(),
-                    record.KW);
+                if (myEnergyChoice) series.Points.AddXY(record.Timestamp.ToOADate(), record.KWh);
+                else series.Points.AddXY(record.Timestamp.ToOADate(), record.KW);
             }
 
             //Invoke((MethodInvoker)(() =>

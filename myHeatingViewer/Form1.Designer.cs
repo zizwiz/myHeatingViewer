@@ -41,6 +41,9 @@ namespace myHeatingViewer
             this.chartMain = new System.Windows.Forms.DataVisualization.Charting.Chart();
             this.tab_settings = new System.Windows.Forms.TabPage();
             this.panel2 = new System.Windows.Forms.Panel();
+            this.groupBox7 = new System.Windows.Forms.GroupBox();
+            this.rdobtn_kW = new System.Windows.Forms.RadioButton();
+            this.rdobtn_kWh = new System.Windows.Forms.RadioButton();
             this.groupBox6 = new System.Windows.Forms.GroupBox();
             this.lbl_FileToModify = new System.Windows.Forms.Label();
             this.btnOpenFileToModify = new System.Windows.Forms.Button();
@@ -83,6 +86,7 @@ namespace myHeatingViewer
             ((System.ComponentModel.ISupportInitialize)(this.chartMain)).BeginInit();
             this.tab_settings.SuspendLayout();
             this.panel2.SuspendLayout();
+            this.groupBox7.SuspendLayout();
             this.groupBox6.SuspendLayout();
             this.groupBox5.SuspendLayout();
             this.groupBox4.SuspendLayout();
@@ -183,6 +187,7 @@ namespace myHeatingViewer
             // 
             // panel2
             // 
+            this.panel2.Controls.Add(this.groupBox7);
             this.panel2.Controls.Add(this.groupBox6);
             this.panel2.Controls.Add(this.groupBox5);
             this.panel2.Controls.Add(this.groupBox1);
@@ -191,6 +196,40 @@ namespace myHeatingViewer
             this.panel2.Name = "panel2";
             this.panel2.Size = new System.Drawing.Size(1432, 445);
             this.panel2.TabIndex = 0;
+            // 
+            // groupBox7
+            // 
+            this.groupBox7.Controls.Add(this.rdobtn_kW);
+            this.groupBox7.Controls.Add(this.rdobtn_kWh);
+            this.groupBox7.Location = new System.Drawing.Point(229, 325);
+            this.groupBox7.Name = "groupBox7";
+            this.groupBox7.Size = new System.Drawing.Size(170, 101);
+            this.groupBox7.TabIndex = 39;
+            this.groupBox7.TabStop = false;
+            this.groupBox7.Text = "Show Electricty As:";
+            // 
+            // rdobtn_kW
+            // 
+            this.rdobtn_kW.AutoSize = true;
+            this.rdobtn_kW.Location = new System.Drawing.Point(55, 57);
+            this.rdobtn_kW.Name = "rdobtn_kW";
+            this.rdobtn_kW.Size = new System.Drawing.Size(57, 24);
+            this.rdobtn_kW.TabIndex = 38;
+            this.rdobtn_kW.Text = "kW";
+            this.rdobtn_kW.UseVisualStyleBackColor = true;
+            // 
+            // rdobtn_kWh
+            // 
+            this.rdobtn_kWh.AutoSize = true;
+            this.rdobtn_kWh.Checked = true;
+            this.rdobtn_kWh.Location = new System.Drawing.Point(55, 27);
+            this.rdobtn_kWh.Name = "rdobtn_kWh";
+            this.rdobtn_kWh.Size = new System.Drawing.Size(66, 24);
+            this.rdobtn_kWh.TabIndex = 37;
+            this.rdobtn_kWh.TabStop = true;
+            this.rdobtn_kWh.Text = "kWh";
+            this.rdobtn_kWh.UseVisualStyleBackColor = true;
+            this.rdobtn_kWh.CheckedChanged += new System.EventHandler(this.rdobtn_kWh_CheckedChanged);
             // 
             // groupBox6
             // 
@@ -580,6 +619,8 @@ namespace myHeatingViewer
             ((System.ComponentModel.ISupportInitialize)(this.chartMain)).EndInit();
             this.tab_settings.ResumeLayout(false);
             this.panel2.ResumeLayout(false);
+            this.groupBox7.ResumeLayout(false);
+            this.groupBox7.PerformLayout();
             this.groupBox6.ResumeLayout(false);
             this.groupBox6.PerformLayout();
             this.groupBox5.ResumeLayout(false);
@@ -639,6 +680,9 @@ namespace myHeatingViewer
         private System.Windows.Forms.CheckBox chkbx_zoom_Y_Axis;
         private System.Windows.Forms.Label lblCrossHair;
         private System.Windows.Forms.Button btn_clear_crosshairs;
+        private System.Windows.Forms.GroupBox groupBox7;
+        private System.Windows.Forms.RadioButton rdobtn_kW;
+        private System.Windows.Forms.RadioButton rdobtn_kWh;
     }
 }
 

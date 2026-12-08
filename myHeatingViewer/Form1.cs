@@ -189,7 +189,7 @@ namespace myHeatingViewer
 
             foreach (string dataset in clbData.CheckedItems)
             {
-                _chartService.DrawSeries(chartMain, dataset);
+                _chartService.DrawSeries(chartMain, dataset, rdobtn_kWh.Checked);
             }
 
             // ---------------------------------------------------------
@@ -626,6 +626,11 @@ namespace myHeatingViewer
             area.CursorY.SetCursorPosition(double.NaN);
 
             chartMain.Invalidate();
+        }
+
+        private void rdobtn_kWh_CheckedChanged(object sender, EventArgs e)
+        {
+            DrawChart();
         }
     }
 }
