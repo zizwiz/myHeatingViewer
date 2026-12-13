@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
 using CenteredMessagebox;
+using myHeatingViewer.Help;
 using myHeatingViewer.Helpers;
 using myHeatingViewer.Services;
 
@@ -639,6 +640,12 @@ namespace myHeatingViewer
             _context.SaveSettings();
 
            UpdateUI();
+        }
+
+        private void btn_help_Click(object sender, EventArgs e)
+        {
+            help_form help = new help_form();
+            help.Show();
         }
     }
 }

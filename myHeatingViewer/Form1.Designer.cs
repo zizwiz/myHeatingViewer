@@ -79,6 +79,7 @@ namespace myHeatingViewer
             this.btnDrawChart = new System.Windows.Forms.Button();
             this.clbData = new System.Windows.Forms.CheckedListBox();
             this.btn_close = new System.Windows.Forms.Button();
+            this.btn_help = new System.Windows.Forms.Button();
             this.tableLayoutPanel1.SuspendLayout();
             this.panel1.SuspendLayout();
             this.tabControl1.SuspendLayout();
@@ -471,6 +472,7 @@ namespace myHeatingViewer
             // 
             // panel3
             // 
+            this.panel3.Controls.Add(this.btn_help);
             this.panel3.Controls.Add(this.btn_clear_crosshairs);
             this.panel3.Controls.Add(this.chkbx_zoom_Y_Axis);
             this.panel3.Controls.Add(this.btn_resetZoom);
@@ -600,6 +602,17 @@ namespace myHeatingViewer
             this.btn_close.UseVisualStyleBackColor = true;
             this.btn_close.Click += new System.EventHandler(this.btn_close_Click);
             // 
+            // btn_help
+            // 
+            this.btn_help.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btn_help.Location = new System.Drawing.Point(1306, 74);
+            this.btn_help.Name = "btn_help";
+            this.btn_help.Size = new System.Drawing.Size(131, 46);
+            this.btn_help.TabIndex = 23;
+            this.btn_help.Text = "Help";
+            this.btn_help.UseVisualStyleBackColor = true;
+            this.btn_help.Click += new System.EventHandler(this.btn_help_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
@@ -683,6 +696,7 @@ namespace myHeatingViewer
         private System.Windows.Forms.GroupBox groupBox7;
         private System.Windows.Forms.RadioButton rdobtn_kW;
         private System.Windows.Forms.RadioButton rdobtn_kWh;
+        private System.Windows.Forms.Button btn_help;
     }
 }
 
