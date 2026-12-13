@@ -38,6 +38,10 @@ namespace myHeatingViewer.Services
 
         public Color StateColour { get; set; }
 
+        public bool kWh { get; set; }
+
+        public bool kW { get; set; }
+
         public DateTime SelectedDate
         {
             get
@@ -75,6 +79,9 @@ namespace myHeatingViewer.Services
             
             YAxisMinimum = Properties.Settings.Default.YAxisMin;
             YAxisMaximum = Properties.Settings.Default.YAxisMax;
+
+            kWh = Properties.Settings.Default.kWh;
+            kW = Properties.Settings.Default.kW;
         }
 
         public void SaveSettings()
@@ -92,6 +99,9 @@ namespace myHeatingViewer.Services
 
             Properties.Settings.Default.YAxisMin = YAxisMinimum;
             Properties.Settings.Default.YAxisMax = YAxisMaximum;
+
+            Properties.Settings.Default.kWh = kWh;
+            Properties.Settings.Default.kW = kW;
 
             Properties.Settings.Default.Save();
         }

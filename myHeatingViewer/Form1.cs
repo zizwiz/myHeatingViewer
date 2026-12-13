@@ -34,16 +34,13 @@ namespace myHeatingViewer
             _chartService = new ChartService(_csvService, _context);
 
             _chartService.ConfigureChart(chartMain);
-
-
-
         }
 
         private void Form1_Load(object sender, EventArgs e)
         {
             Text += " : v" + Assembly.GetExecutingAssembly().GetName().Version; // put in the version number
 
-            _context.LoadUserSettings(); //get all teh stored settings from last run
+            _context.LoadUserSettings(); //get all the stored settings from last run
 
             btnElectricityColour.BackColor = _context.ElectricityColour;
             btnGalleryColour.BackColor = _context.GalleryColour;
@@ -56,6 +53,9 @@ namespace myHeatingViewer
             btnHeatmiserChurchSensorColour.BackColor = _context.ChurchSensorColour;
             btnHeatmiserStateColour.BackColor = _context.StateColour;
             btnHeatmisetSetTempColour.BackColor = _context.SetTempColour;
+           
+            rdobtn_kWh.Checked = _context.kWh;
+            rdobtn_kW.Checked = _context.kW;
 
             txtbx_YAxis_min.Text = _context.YAxisMinimum.ToString();
             txtbx_YAxis_max.Text = _context.YAxisMaximum.ToString();
@@ -341,15 +341,16 @@ namespace myHeatingViewer
 
             _context.YAxisMinimum = min;
             _context.YAxisMaximum = max;
+
+            _context.kWh = rdobtn_kWh.Checked;
+            _context.kW = rdobtn_kW.Checked;
         }
 
         //If we update Y-Axis limits then update immediately so they can be used
         private void YAxis_Leave(object sender, EventArgs e)
         {
             UpdateChartSettings();
-
             _chartService.ConfigureChart(chartMain);
-
             _context.SaveSettings();
         }
 
@@ -415,8 +416,11 @@ namespace myHeatingViewer
 
         private void UpdateUI()
         {
-            DrawChart();
-            _context.SaveSettings();
+            if (lstDays.Items.Count > 0)
+            {
+                DrawChart();
+                _context.SaveSettings();
+            }
         }
 
         private void btnOpenFileToModify_Click(object sender, EventArgs e)
@@ -630,7 +634,11 @@ namespace myHeatingViewer
 
         private void rdobtn_kWh_CheckedChanged(object sender, EventArgs e)
         {
-            DrawChart();
+            _context.kWh = rdobtn_kWh.Checked;
+            _context.kW = !rdobtn_kWh.Checked; 
+            _context.SaveSettings();
+
+           UpdateUI();
         }
     }
 }

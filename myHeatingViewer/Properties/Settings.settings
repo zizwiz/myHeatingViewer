@@ -38,5 +38,11 @@
     <Setting Name="YAxisMax" Type="System.Double" Scope="User">
       <Value Profile="(Default)">60</Value>
     </Setting>
+    <Setting Name="kWh" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">True</Value>
+    </Setting>
+    <Setting Name="kW" Type="System.Boolean" Scope="User">
+      <Value Profile="(Default)">False</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

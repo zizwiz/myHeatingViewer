@@ -166,5 +166,29 @@ namespace myHeatingViewer.Properties {
                 this["YAxisMax"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool kWh {
+            get {
+                return ((bool)(this["kWh"]));
+            }
+            set {
+                this["kWh"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool kW {
+            get {
+                return ((bool)(this["kW"]));
+            }
+            set {
+                this["kW"] = value;
+            }
+        }
     }
 }

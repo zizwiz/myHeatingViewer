@@ -86,13 +86,13 @@
       <DependentUpon>Resources.resx</DependentUpon>
       <DesignTime>True</DesignTime>
     </Compile>
-    <None Include="Data\2026\October\ChurchE.csv" />
-    <None Include="Data\2026\October\Gallery.csv" />
-    <None Include="Data\2026\October\heatmiser.csv" />
-    <None Include="Data\2026\October\Middle.csv" />
-    <None Include="Data\2026\October\Outside.csv" />
-    <None Include="Data\2026\October\Sanctuary.csv" />
-    <None Include="Data\2026\October\Thermostat.csv" />
+    <None Include="Data\ChurchE.csv" />
+    <None Include="Data\Gallery.csv" />
+    <None Include="Data\Heatmiser.csv" />
+    <None Include="Data\Middle.csv" />
+    <None Include="Data\Outside.csv" />
+    <None Include="Data\Sanctuary.csv" />
+    <None Include="Data\Thermostat.csv" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>

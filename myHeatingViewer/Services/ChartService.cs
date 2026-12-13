@@ -39,14 +39,11 @@ namespace myHeatingViewer.Services
 
             area.AxisX.IsMarginVisible = false;
 
-            area.AxisX.MajorGrid.LineColor =
-                Color.LightGray;
+            area.AxisX.MajorGrid.LineColor = Color.LightGray;
 
-            area.AxisY.Minimum =
-                _context.YAxisMinimum;
+            area.AxisY.Minimum = _context.YAxisMinimum;
 
-            area.AxisY.Maximum =
-                _context.YAxisMaximum;
+            area.AxisY.Maximum = _context.YAxisMaximum;
 
             area.AxisY.MajorGrid.LineColor =
                 Color.LightGray;
