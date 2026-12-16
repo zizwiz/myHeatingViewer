@@ -40,7 +40,7 @@ comes from many sources as follows<br>
 <li>The half hourly electricity readings from the Church SMETS2
 smart meter.</li>
 </ul>
-<ul>
+
 <li>Outside.csv</li>
 <ul>
 <li>Temperature readings read every 5 minutes from a temperature
