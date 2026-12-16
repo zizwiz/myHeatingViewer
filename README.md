@@ -30,52 +30,76 @@ Feeling Temperature
 
 No two people’s metabolic rate, body composition, hormonal influence and blood circulation works the same and therefore we all feel temperature differently. If we took the same person and they sat in one part of the building, they could feel warm but if the same person was to sit in another part, they could feel cold. Another person may feel warm on both areas while another cold in both areas.
 
-<h1><b><u> 
-
-The App
-
-</u></b></h1>
-
-The data is all stored in several individual csv files. The data comes from many sources as follows
-
-<li>
-ChurchE.CSV </li>
-<tab><ol>
-o	The half hourly electricity readings from the Church SMETS2 smart meter.
-</tab></ol>
-
-•	Outside.csv
-o	Temperature readings read every 5 minutes from a temperature sensor outside the hall facing the garden.
-•	Gallery.csv
-o	Temperature readings read every 5 minutes from a temperature sensor in the gallery.
-•	Middle.csv
-o	Temperature readings read every 5 minutes from a temperature sensor in the centre of the church attached to a pew.
-•	Sanctuary.csv
-o	Temperature readings read every 5 minutes from a temperature sensor on the sanctuary.
-•	Thermostat.csv
-o	Temperature readings read every 5 minutes from a temperature sensor which is next to the heating system sensor. This is a calibrated sensor to check that the heating system sensor is reading the correct temperature.
-•	Heatmiser.csv
-o	This is from the heating system controller that is recorded every 1 minute. It records the 
-	Actual room temperature
-	Church sensor temperature which appears to be the same as room temperature. 
-	The state it believes the heating system is in, not sure if this is actually telling the real state or the state it believes the system is in:
-•	Off
-•	Pre-Heating
-•	Heating
-
-</li></ol>
-
-
-Items to note 
-<ol><li>
-
-•	The clock of truth used is the Electricity smart meter clock. 
-•	Thermostat.csv is used as the file to tell us what days are available to study. Not all days will have all parts of data. The heating system was only switched on at 1200 on 21 October 2026.
-•	When we chart the system state, we convert the words to numbers as follows
-o	0 = Off
-o	2 = Pre-Heating
-o	4 = Heating
-
-</li></ol>
-
-
+<h2>The App</h2>
+The data is all stored in several individual csv files. The data
+comes from many sources as follows<br>
+<br>
+<ul>
+<li>ChurchE.CSV</li>
+<ul>
+<li>The half hourly electricity readings from the Church SMETS2
+smart meter.</li>
+</ul>
+<li>Outside.csv</li>
+<ul>
+<li>Temperature readings read every 5 minutes from a temperature
+sensor outside the hall facing the garden.</li>
+</ul>
+<li>Gallery.csv</li>
+<ul>
+<li>Temperature readings read every 5 minutes from a temperature
+sensor in the gallery.</li>
+</ul>
+<li>Middle.csv</li>
+<ul>
+<li>Temperature readings read every 5 minutes from a temperature
+sensor in the centre of the church attached to a pew.</li>
+</ul>
+<li>Sanctuary.csv</li>
+<ul>
+<li>Temperature readings read every 5 minutes from a temperature
+sensor on the sanctuary.</li>
+</ul>
+<li>Thermostat.csv</li>
+<ul>
+<li>Temperature readings read every 5 minutes from a temperature
+sensor which is next to the heating system sensor. This is a
+calibrated sensor to check that the heating system sensor is
+reading the correct temperature.</li>
+</ul>
+<li>Heatmiser.csv</li>
+<ul>
+<li>This is from the heating system controller that is recorded
+every 1 minute. It records the </li>
+<ul>
+<li>Actual room temperature</li>
+<li>Church sensor temperature which appears to be the same as
+room temperature. </li>
+<li>The state it believes the heating system is in, not sure
+if this is actually telling the real state or the state it
+believes the system is in:</li>
+<ul>
+<li>Off</li>
+<li>Pre-Heating</li>
+<li>Heating</li>
+</ul>
+</ul>
+</ul>
+</ul>
+<br>
+<h3>Items to note </h3>
+<ul>
+<li>The clock of truth used is the Electricity smart meter clock.
+</li>
+<li>Thermostat.csv is used as the file to tell us what days are
+available to study. Not all days will have all parts of data.
+The heating system was only switched on at 1200 on 21 October
+2026.</li>
+<li>When we chart the system state, we convert the words to
+numbers as follows</li>
+<ul>
+<li>0 = Off</li>
+<li>2 = Pre-Heating</li>
+<li>4 = Heating</li>
+</ul>
+</ul>
